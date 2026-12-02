@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les bons de Charlotte 💌</title>
+<style>
+:root{--bg:#fff1f4;--card:#ffffff;--ink:#3b1f2b;--muted:#8a6575;--accent:#e0457b;--accent2:#ff8fab;--line:#f6cdd9;--ok:#2e9c6a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1118;--card:#2c1a24;--ink:#fbe8ef;--muted:#c79bad;--accent:#ff6f9f;--accent2:#c2406f;--line:#4a2a39;--ok:#5fd39b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1e1118;--card:#2c1a24;--ink:#fbe8ef;--muted:#c79bad;--accent:#ff6f9f;--accent2:#c2406f;--line:#4a2a39;--ok:#5fd39b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:620px;margin:0 auto;padding:24px 16px 48px}
+header{text-align:center;margin-bottom:22px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:2rem;margin:0 0 6px;color:var(--accent);user-select:none}
+header p{margin:0;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;box-shadow:0 4px 14px rgba(224,69,123,.08)}
+.emo{font-size:2rem;grid-row:span 3;align-self:start}
+.card h2{margin:0;font-size:1.1rem}
+.eff{margin:0;color:var(--muted);font-size:.95rem}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.badge{font-size:.8rem;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:600;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+button.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.show{display:flex}
+.box{background:var(--card);border-radius:20px;padding:24px;max-width:380px;width:100%;text-align:center}
+.box h3{margin:0 0 8px;font-size:1.3rem}
+.box p{color:var(--muted);margin:0 0 16px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+h4{margin:28px 0 8px;color:var(--muted);font-size:.9rem;text-transform:uppercase;letter-spacing:.05em}
+#hist{list-style:none;padding:0;margin:0;color:var(--muted);font-size:.9rem}
+#hist li{padding:6px 0;border-bottom:1px dashed var(--line)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 id="title">Les bons de Charlotte 💌</h1>
+<p>Un cadeau rien que pour toi, ma princesse. Chaque bon se consomme une fois cliqué, alors choisis bien&nbsp;!</p>
+</header>
+<div id="list"></div>
+<h4>Bons déjà utilisés</h4>
+<ul id="hist"></ul>
+</main>
+
+<div class="modal" id="confirm"><div class="box">
+<div style="font-size:2.5rem" id="cEmo"></div>
+<h3 id="cTitle"></h3>
+<p>Tu es sûre de vouloir utiliser ce bon&nbsp;? Une fois validé, il sera consommé.</p>
+<div class="row"><button class="ghost" id="cNo">Annuler</button><button id="cYes">Oui, je l’utilise&nbsp;!</button></div>
+</div></div>
+
+<div class="modal" id="done"><div class="box">
+<div style="font-size:2.5rem">🎉</div>
+<h3>Bon validé&nbsp;!</h3>
+<p id="dTxt"></p>
+<div class="row"><button id="dShare">Prévenir mon chéri 💌</button><button class="ghost" id="dClose">Fermer</button></div>
+</div></div>
+
+<script>
+var BONS=[
+{id:"soiree",emo:"🌙",titre:"Bon choix de la soirée et de l’activité",eff:"Tu choisis la soirée, n’importe laquelle, et j’annule mes activités pour être avec toi.",max:3,per:"month",label:"pendant décembre",until:"2026-12-31"},
+{id:"freak",emo:"😈",titre:"Bon freak",eff:"On est coquins et on passe un petit moment à deux. Autant que tu veux, avec modération, et pas plus d’une fois par jour.",max:1,per:"day",label:"aujourd’hui"},
+{id:"mimi",emo:"🧸",titre:"Bon mimi",eff:"Je deviens tout mimi et on passe un moment tout doux. Utilisation infinie, tu peux en abuser&nbsp;!",max:Infinity,per:"none"},
+{id:"photo",emo:"📸",titre:"Bon photo",eff:"Je t’envoie une ou des photos de moi, sur le moment, sans triche.",max:2,per:"week",label:"cette semaine"},
+{id:"prise",emo:"🕊️",titre:"Bon anti prise de tête",eff:"Si on s’embrouille et que tu utilises ce bon, on arrête l’embrouille immédiatement.",max:3,per:"week",label:"cette semaine"},
+{id:"surprise",emo:"👑",titre:"Bon journée surprise",eff:"Je m’occupe de toi comme une princesse.",max:1,per:"week",label:"cette semaine"},
+{id:"biceps",emo:"💪",titre:"Bon biceps",eff:"Je t’envoie biceps&nbsp;!",max:3,per:"week",label:"cette semaine"}
+];
+var KEY="bons-charlotte-v1",uses={};
+try{uses=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){uses={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(uses))}catch(e){}}
+function periodStart(per){
+var d=new Date();d.setHours(0,0,0,0);
+if(per==="week"){var wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd)}
+if(per==="month"){d.setDate(1)}
+if(per==="none")return 0;
+return d.getTime();
+}
+function used(b){var s=periodStart(b.per);return (uses[b.id]||[]).filter(function(t){return t>=s}).length}
+function expired(b){return b.until&&new Date()>new Date(b.until+"T23:59:59")}
+function fmt(t){return new Date(t).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+function render(){
+var el=document.getElementById("list");el.innerHTML="";
+BONS.forEach(function(b){
+var left=b.max===Infinity?Infinity:b.max-used(b),exp=expired(b),off=exp||left<=0;
+var c=document.createElement("div");c.className="card";
+var badge=exp?"Expiré":b.max===Infinity?"Illimité ♾️":off?"Plus disponible "+b.label:"Il t’en reste "+left+"/"+b.max+" "+b.label;
+c.innerHTML='<div class="emo">'+b.emo+'</div><h2>'+b.titre+'</h2><p class="eff">'+b.eff+'</p><div class="meta"><span class="badge'+(off?'':' ok')+'">'+badge+'</span></div>';
+var btn=document.createElement("button");btn.textContent=off?"Épuisé":"Utiliser ce bon";btn.disabled=off;
+btn.onclick=function(){ask(b)};
+c.querySelector(".meta").appendChild(btn);el.appendChild(c);
+});
+var h=document.getElementById("hist");h.innerHTML="";
+var all=[];BONS.forEach(function(b){(uses[b.id]||[]).forEach(function(t){all.push({t:t,b:b})})});
+all.sort(function(a,b){return b.t-a.t});
+if(!all.length)h.innerHTML="<li>Aucun pour le moment…</li>";
+all.slice(0,30).forEach(function(x){var li=document.createElement("li");li.textContent=x.b.emo+" "+x.b.titre.replace("&nbsp;"," ")+" — "+fmt(x.t);h.appendChild(li)});
+}
+var cur=null;
+function show(id,on){document.getElementById(id).classList.toggle("show",on)}
+function ask(b){cur=b;document.getElementById("cEmo").textContent=b.emo;document.getElementById("cTitle").textContent=b.titre;show("confirm",true)}
+document.getElementById("cNo").onclick=function(){show("confirm",false)};
+document.getElementById("cYes").onclick=function(){
+var b=cur;show("confirm",false);
+if(!b||expired(b)||(b.max!==Infinity&&used(b)>=b.max)){render();return}
+(uses[b.id]=uses[b.id]||[]).push(Date.now());save();render();
+document.getElementById("dTxt").textContent="Ton bon « "+b.titre+" » est consommé. Prévenons ton chéri pour qu’il s’exécute tout de suite 😘";
+show("done",true);
+};
+document.getElementById("dClose").onclick=function(){show("done",false)};
+document.getElementById("dShare").onclick=function(){
+var b=cur,msg="Coucou mon chéri 💌 J’utilise mon bon : "+b.emo+" "+b.titre.replace("&nbsp;"," ")+" !";
+if(navigator.share){navigator.share({text:msg}).catch(function(){})}
+else{window.location.href="sms:?&body="+encodeURIComponent(msg)}
+};
+/* Reset caché pour toi : touche 5 fois le titre */
+var taps=0;document.getElementById("title").onclick=function(){
+taps++;setTimeout(function(){taps=0},2500);
+if(taps>=5){taps=0;if(confirm("Réinitialiser tous les bons (mode admin) ?")){uses={};save();render()}}
+};
+render();
+</script>
+</body>
+</html>
